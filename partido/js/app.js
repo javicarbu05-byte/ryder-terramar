@@ -1,10 +1,10 @@
-import { store, iniciar, on, modoDemo } from './store.js?v=202611290647';
+import { store, iniciar, on, modoDemo } from './store.js?v=202611290704';
 import {
   calcularTorneo, partidosDeGrupo, golpesEnHoyo, handicapCampo, handicapJuego, parTotal, fmtPts, HOYOS, LEVANTADA,
   clasificacion,
-} from './golf.js?v=202611290647';
-import { equilibrarEquipos, generarPartidos } from './pairing.js?v=202611290647';
-import { configInicial } from './defaults.js?v=202611290647';
+} from './golf.js?v=202611290704';
+import { equilibrarEquipos, generarPartidos } from './pairing.js?v=202611290704';
+import { configInicial } from './defaults.js?v=202611290704';
 
 const S = {
   cfg: null,
@@ -111,17 +111,18 @@ function vistaMarcador() {
   const [ca, cb] = T.total.conf;
   const [pa, pb] = T.total.proy;
   const enJuegoPend = T.enJuego - ca - cb;
+  const E = T.grupos[0].partidos[0].estado;
   let ganador = '';
-  if (ca >= T.objetivo) ganador = `🏆 ¡${esc(cfg.equipos.A.nombre)} gana el partido!`;
-  else if (cb >= T.objetivo) ganador = `🏆 ¡${esc(cfg.equipos.B.nombre)} gana el partido!`;
-  else if (enJuegoPend === 0 && T.enJuego > 0) ganador = 'Empate';
+  if (E.final) ganador = E.ganador === '=' ? 'Empate (AS)' : `🏆 ¡${esc(cfg.equipos[E.ganador].nombre)} gana ${esc(E.texto)}!`;
+  const ladoTxt = (k) => (E.jugados === 0 ? '—' : E.lider === '=' ? 'AS' : E.lider === k ? esc(E.texto) : '');
+  const centro = E.final ? 'Final' : E.jugados ? `tras ${E.jugados}` : 'sin empezar';
   const w = (v) => `${(v / T.enJuego) * 100}%`;
   const grupos = T.grupos
     .map((g, i) => {
       const maxJ = Math.max(...g.partidos.map((p) => p.estado.jugados));
       const info = g.partidos.every((p) => p.estado.final) ? 'Terminado' : maxJ ? `Hoyo ${Math.min(maxJ + 1, 18)}` : g.hora ? `Sale ${esc(g.hora)}` : 'Sin empezar';
       return `<a class="grupo" href="#/g/${g.id}">
-        <div class="cab"><b>Los 3 partidos</b><small>${info} ›</small></div>
+        <div class="cab"><b>Hoyo a hoyo</b><small>${info} ›</small></div>
         ${g.partidos.map((p) => filaPartido(p, nom)).join('')}
       </a>`;
     })
@@ -129,18 +130,16 @@ function vistaMarcador() {
   return `<div class="wrap">${avisoDemo()}
     <section class="marcador">
       <div class="equipos">
-        <div class="eq a"><div class="nom">${esc(cfg.equipos.A.nombre)}</div><div class="pts">${fmtPts(ca)}</div></div>
-        <div class="eq b"><div class="nom">${esc(cfg.equipos.B.nombre)}</div><div class="pts">${fmtPts(cb)}</div></div>
-        <div class="vs"><b>${fmtPts(T.objetivo)}</b><small>para ganar</small></div>
+        <div class="eq a"><div class="nom">${esc(cfg.equipos.A.nombre)}</div><div class="pts">${ladoTxt('A')}</div></div>
+        <div class="eq b"><div class="nom">${esc(cfg.equipos.B.nombre)}</div><div class="pts">${ladoTxt('B')}</div></div>
+        <div class="vs"><b>${E.dormie ? 'D' : '⛳'}</b><small>${E.dormie ? 'dormie' : centro}</small></div>
       </div>
-      <div class="barra"><span style="width:${w(ca)};background:var(--a)"></span><span style="flex:1"></span><span style="width:${w(cb)};background:var(--b)"></span><i class="meta"></i></div>
-      <div class="leyenda"><span>Proyección en directo <b>${fmtPts(pa)} – ${fmtPts(pb)}</b></span><span>${fmtPts(enJuegoPend)} de ${T.enJuego} pts en juego</span></div>
       ${ganador ? `<div class="ganador">${ganador}</div>` : ''}
     </section>
-    <h2>Los partidos</h2>
+    <h2>El partido</h2>
     ${grupos}
-    <p class="muted">18 hoyos y 3 partidos a la vez: uno por parejas y dos individuales. En el de parejas cada hoyo vale 2: uno a la mejor bola y otro a la peor (si ganas los dos, 2 UP en ese hoyo). Cada partido da 1 punto (empate = ½); gana quien llegue a 2.
-    ${cfg.handicap.activo ? `Con hándicap (${cfg.handicap.pctIndividual}% individual, ${cfg.handicap.pctFourball}% parejas).` : 'Scratch (sin hándicap).'}</p>
+    <p class="muted">Fourball a 18 hoyos, match play. Cada hoyo vale 2: uno a la mejor bola y otro a la peor (si ganas los dos, 2 UP en ese hoyo).
+    ${cfg.handicap.activo ? `Con el ${cfg.handicap.pctFourball}% del hándicap.` : 'Scratch (sin hándicap).'}</p>
   </div>`;
 }
 
@@ -222,13 +221,12 @@ function vistaApuntar(g, tg, nom) {
   const cfg = S.cfg;
   const h = (S.hoyo[gid] ||= hoyoInicial(gid, g));
   const sc = tg.scores;
-  const ids = [g.a[0], g.b[0], g.a[1], g.b[1]]; // rivales del individual juntos
+  const ids = [g.a[0], g.a[1], g.b[0], g.b[1]];
   const key = `${gid}:${h}`;
   const val = (id) => (S.draft[key] && id in S.draft[key] ? S.draft[key][id] : sc[h]?.[id] ?? null);
   const par = cfg.campo.par[h - 1];
   const si = cfg.campo.si[h - 1];
-  const [fb, i1, i2] = tg.partidos;
-  const indDe = (id) => (i1.lados.flat().includes(id) ? i1 : i2);
+  const [fb] = tg.partidos;
 
   const botones = Array.from({ length: HOYOS }, (_, i) => {
     const n = i + 1;
@@ -243,9 +241,8 @@ function vistaApuntar(g, tg, nom) {
       const v = val(id);
       let rec = '';
       if (cfg.handicap.activo) {
-        const gi = golpesEnHoyo(indDe(id).hj[id] || 0, si);
         const gf = golpesEnHoyo(fb.hj[id] || 0, si);
-        if (gi || gf) rec = `<small>recibe ${'●'.repeat(gi) || '0'} en individual · ${'●'.repeat(gf) || '0'} en parejas</small>`;
+        if (gf) rec = `<small>recibe ${'●'.repeat(gf)}</small>`;
       }
       const txt = v === LEVANTADA ? 'X' : v ?? '·';
       return `<div class="jug">
@@ -290,20 +287,17 @@ function vistaApuntar(g, tg, nom) {
         <button class="btn sec" data-act="hoyo" data-v="${Math.min(HOYOS, h + 1)}">›</button>
       </div>
       <div class="estado-hoyo">
-        <div>Parejas: <b>${resParejas(fb)}</b></div>
-        <div>${esc(nom[i1.lados[0][0]])} – ${esc(nom[i1.lados[1][0]])}: <b>${res(i1)}</b></div>
-        <div>${esc(nom[i2.lados[0][0]])} – ${esc(nom[i2.lados[1][0]])}: <b>${res(i2)}</b></div>
+        <div>Hoyo: <b>${resParejas(fb)}</b></div>
       </div>
     </div>
-    <p class="muted">Pon los golpes brutos: la web aplica los hándicaps. <b>X</b> = bola levantada (pierde el hoyo en su individual y la peor bola de su pareja; en la mejor bola cuenta la de su compañero). Hay que acabar cada hoyo, porque los golpes de los dos cuentan.</p>`;
+    <p class="muted">Pon los golpes brutos: la web aplica los hándicaps. <b>X</b> = bola levantada (pierde la peor bola; en la mejor bola cuenta la de su compañero). Hay que acabar cada hoyo, porque los golpes de los dos cuentan.</p>`;
 }
 
 function vistaTarjeta(g, tg, nom) {
   const cfg = S.cfg;
   const sc = tg.scores;
   const ids = [g.a[0], g.a[1], g.b[0], g.b[1]];
-  const [fb, i1, i2] = tg.partidos;
-  const indDe = (id) => (i1.lados.flat().includes(id) ? i1 : i2);
+  const [fb] = tg.partidos;
   const mitad = (desde) => {
     const hs = Array.from({ length: 9 }, (_, i) => desde + i);
     const tot = (f) => hs.reduce((s, h) => s + (Number(f(h)) || 0), 0);
@@ -313,7 +307,7 @@ function vistaTarjeta(g, tg, nom) {
     const jug = ids
       .map((id) => {
         const eq = g.a.includes(id) ? 'a' : 'b';
-        const hj = indDe(id).hj[id] || 0;
+        const hj = fb.hj[id] || 0;
         const celdas = hs
           .map((h) => {
             const v = sc[h]?.[id];
@@ -335,14 +329,11 @@ function vistaTarjeta(g, tg, nom) {
         })
         .join('')}<td></td></tr>`;
     return `<div class="card scroll"><table class="tj">${cab}${par}${si}${jug}
-      ${fila(fb, 'Parejas')}
-      ${fila(i1, 'Ind. 1')}
-      ${fila(i2, 'Ind. 2')}
+      ${fila(fb, 'Fourball')}
     </table></div>`;
   };
   return `${mitad(1)}${mitad(10)}
-    <p class="muted">Ind. 1 = ${esc(nom[i1.lados[0][0]])} – ${esc(nom[i1.lados[1][0]])} · Ind. 2 = ${esc(nom[i2.lados[0][0]])} – ${esc(nom[i2.lados[1][0]])}.<br>
-    • = golpe de hándicap en el individual. Color = quién gana el hoyo; en Parejas, el número es cuántos puntos se lleva (1 o 2); ½ = empatado.</p>`;
+    <p class="muted">• = golpe de hándicap en el fourball. Color = quién gana el hoyo; el número es cuántos puntos se lleva (1 o 2); ½ = empatado.</p>`;
 }
 
 

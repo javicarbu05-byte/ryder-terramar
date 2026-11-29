@@ -164,22 +164,10 @@ export function partidosDeGrupo(grupo, cfg) {
   return [
     {
       id: `${grupo.id}-fb`,
-      tipo: 'Parejas (mejor + peor)',
+      tipo: 'Fourball (mejor + peor, 2 por hoyo)',
       modo: 'mejorpeor',
       lados: [[a1, a2], [b1, b2]],
       hj: relativos(camposFb, handicap.pctFourball),
-    },
-    {
-      id: `${grupo.id}-i1`,
-      tipo: 'Individual',
-      lados: [[a1], [b1]],
-      hj: relativos({ [a1]: ch(a1), [b1]: ch(b1) }, handicap.pctIndividual),
-    },
-    {
-      id: `${grupo.id}-i2`,
-      tipo: 'Individual',
-      lados: [[a2], [b2]],
-      hj: relativos({ [a2]: ch(a2), [b2]: ch(b2) }, handicap.pctIndividual),
     },
   ];
 }

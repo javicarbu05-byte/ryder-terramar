@@ -31,7 +31,7 @@ export function configInicial() {
     },
     handicap: { activo: true, pctIndividual: 100, pctFourball: 90, pctStableford: 95 },
     jugadores,
-    // Parejas igualadas (21,3 vs 23,3). Individuales: Javi–Riu y Angela–Figui.
+    // Solo fourball (mejor + peor). Parejas igualadas (21,3 vs 23,3).
     grupos: [{ id: 'pt1', hora: '', a: ['p1', 'p2'], b: ['p3', 'p4'] }],
   };
 }
