@@ -3,7 +3,7 @@
 export function configInicial() {
   // Jugadores reales (hándicap exacto).
   const lista = [
-    ['Javi', 11.3, 'A'], ['Ignacio', 8.8, 'A'], ['Álvaro', 6.3, 'B'], ['Ángels', 10, 'B'],
+    ['Javi', 11.3, 'A'], ['Ignacio', 8.8, 'A'], ['Álvaro', 6.3, 'B'], ['Angela', 10, 'B'],
   ];
   const jugadores = lista.map(([nombre, hi, equipo], i) => ({ id: `p${i + 1}`, nombre, hi, equipo }));
   return {
@@ -11,7 +11,7 @@ export function configInicial() {
     fecha: '',
     equipos: {
       A: { nombre: 'Javi & Ignacio', color: '#1f4fa8' },
-      B: { nombre: 'Álvaro & Ángels', color: '#b4162b' },
+      B: { nombre: 'Álvaro & Angela', color: '#b4162b' },
     },
     campo: {
       nombre: 'Club de Golf Terramar (Sitges)',
@@ -31,7 +31,7 @@ export function configInicial() {
     },
     handicap: { activo: true, pctIndividual: 100, pctFourball: 90, pctStableford: 95 },
     jugadores,
-    // Solo fourball (mejor + peor). Javi & Ignacio (20,1) vs Álvaro & Ángels (16,3).
+    // Solo fourball (mejor + peor). Javi & Ignacio (20,1) vs Álvaro & Angela (16,3).
     grupos: [{ id: 'pt2', hora: '', a: ['p1', 'p2'], b: ['p3', 'p4'] }],
   };
 }
