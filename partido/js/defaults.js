@@ -29,7 +29,7 @@ export function configInicial() {
         rojas: { nombre: 'Rojas', cr: 66.4, slope: 119 },
       },
     },
-    handicap: { activo: true, pctIndividual: 100, pctFourball: 90, pctStableford: 95 },
+    handicap: { activo: false, pctIndividual: 100, pctFourball: 90, pctStableford: 95 },
     jugadores,
     // Solo fourball (mejor + peor). Javi & Ignacio (20,1) vs Álvaro & Angela (16,3).
     grupos: [{ id: 'pt2', hora: '', a: ['p1', 'p2'], b: ['p3', 'p4'] }],
