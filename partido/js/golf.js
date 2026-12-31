@@ -16,6 +16,7 @@ export function handicapCampo(hi, tee, parTotal) {
 
 /** Hándicap de juego con un % de concesión (se aplica sobre el valor sin redondear, como la RFEG). */
 export function handicapJuego(hi, tee, parTotal, pct) {
+  if (!hi) return 0; // hándicap 0 = scratch puro (sin el ajuste CR − par)
   return Math.round((handicapExacto(hi, tee, parTotal) * pct) / 100);
 }
 

@@ -1,7 +1,7 @@
 // Capa de datos: Firebase (tiempo real) o modo demo (localStorage + BroadcastChannel).
 // Misma interfaz en los dos casos.
-import { firebaseConfig } from './firebase-config.js?v=202612310741';
-import { configInicial } from './defaults.js?v=202612310741';
+import { firebaseConfig } from './firebase-config.js?v=202612310742';
+import { configInicial } from './defaults.js?v=202612310742';
 // Partido independiente: la configuración va en el código y los golpes en scores/pt1
 // (no toca nada de la Ryder).
 const GIDS = configInicial().grupos.map((g) => g.id);
