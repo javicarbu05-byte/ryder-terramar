@@ -1,10 +1,10 @@
-import { store, iniciar, on, modoDemo } from './store.js?v=202612310740';
+import { store, iniciar, on, modoDemo } from './store.js?v=202612310741';
 import {
   calcularTorneo, partidosDeGrupo, golpesEnHoyo, handicapCampo, handicapJuego, parTotal, fmtPts, HOYOS, LEVANTADA,
   clasificacion,
-} from './golf.js?v=202612310740';
-import { equilibrarEquipos, generarPartidos } from './pairing.js?v=202612310740';
-import { configInicial } from './defaults.js?v=202612310740';
+} from './golf.js?v=202612310741';
+import { equilibrarEquipos, generarPartidos } from './pairing.js?v=202612310741';
+import { configInicial } from './defaults.js?v=202612310741';
 
 const S = {
   cfg: null,

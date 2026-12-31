@@ -3,7 +3,7 @@
 export function configInicial() {
   // Jugadores reales (hándicap exacto).
   const lista = [
-    ['Javi', 11.3, 'A'], ['Ignacio', 8.8, 'A'], ['Álvaro', 6.3, 'B'], ['Angela', 10, 'B'],
+    ['Javi', 0, 'A'], ['Ignacio', 0, 'A'], ['Álvaro', 0, 'B'], ['Angela', 0, 'B'],
   ];
   const jugadores = lista.map(([nombre, hi, equipo], i) => ({ id: `p${i + 1}`, nombre, hi, equipo }));
   return {
@@ -31,7 +31,7 @@ export function configInicial() {
     },
     handicap: { activo: false, pctIndividual: 100, pctFourball: 90, pctStableford: 95 },
     jugadores,
-    // Solo fourball (mejor + peor). Javi & Ignacio (20,1) vs Álvaro & Angela (16,3).
+    // Solo fourball (mejor + peor). Todos hándicap 0 (scratch).
     grupos: [{ id: 'pt2', hora: '', a: ['p1', 'p2'], b: ['p3', 'p4'] }],
   };
 }
